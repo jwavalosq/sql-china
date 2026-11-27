@@ -43,4 +43,4 @@ Government statistics: about 15 million excess deaths. Ashton, Hill, Piazza, and
 
 - No rows were invented. No election results were invented: China holds no competitive presidential elections, and this project has no elections table.
 - No churn classifier or forecast was built. No language model was trained or used.
-- Nothing was published, posted, or signed into anywhere. Local build only.
+- Published at github.com/jwavalosq/sql-china on Nov 27, 2026. Nothing was posted anywhere else, and nothing was signed into anywhere.

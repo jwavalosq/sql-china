@@ -4,7 +4,7 @@ I started with a simple question. What happens when a country plans its economy 
 
 China planned its economy in five-year plans, grew from 89.72 dollars of GDP per person in 1960 to 13,293.12 dollars in 2024, and cut extreme poverty from 97.0 percent in 1981 to 0.0 percent in 2019. I wanted to see that change in the numbers, target by target, province by province, year by year, and to say plainly where the data is strong and where it is not.
 
-Local build only. Nothing here has been published to GitHub.
+Published at github.com/jwavalosq/sql-china, story site jwavalosq.github.io/sql-china.
 
 ## The question I started with
 
@@ -116,4 +116,4 @@ No language model was trained or used here. This project is SQL only, by design:
 - `data/processed/`: the 8 source CSVs, copied from the verified China Python project.
 - `BUILD_REPORT.md`, `PROVENANCE.md`: sources, build steps, verification log.
 
-Local build only. Nothing here has been published to GitHub.
+Published at github.com/jwavalosq/sql-china, story site jwavalosq.github.io/sql-china.

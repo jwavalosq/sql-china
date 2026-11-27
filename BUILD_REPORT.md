@@ -2,7 +2,7 @@
 
 ## What was built
 
-A SQL only portfolio project on the verified China data from the published Python project, in the same story driven style as the Executive Orders in SQL and Retail in SQL projects, but on China: five-year plans, provinces, long run World Bank indicators, people, and births. Local build only at `~/workspace/sql-china/`. Nothing was published, no GitHub repo was created, nothing was posted, per the brief. Jesus will give a separate explicit go before any publish.
+A SQL only portfolio project on the verified China data from the published Python project, in the same story driven style as the Executive Orders in SQL and Retail in SQL projects, but on China: five-year plans, provinces, long run World Bank indicators, people, and births. Published at github.com/jwavalosq/sql-china, story site jwavalosq.github.io/sql-china, after Jesus gave his explicit go on Nov 27, 2026.
 
 ## Sources
 
