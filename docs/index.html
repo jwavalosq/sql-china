@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>China in SQL: Learn SQL on Five-Year Plans, Provinces, and 65 Years of Change</title>
+<style>
+body { font-family: Georgia, serif; max-width: 820px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #222; }
+h1 { font-size: 2em; }
+h2 { margin-top: 2em; border-top: 1px solid #ccc; padding-top: 0.5em; }
+code { background: #f2f2f2; padding: 1px 5px; }
+pre { background: #f7f7f7; padding: 12px; overflow-x: auto; }
+img { max-width: 100%; height: auto; }
+.note { background: #fff8e1; border-left: 4px solid #d9a400; padding: 10px 14px; }
+a { color: #0b5394; }
+</style>
+</head>
+<body>
+
+<h1>China in SQL</h1>
+<p>I started with a simple question. What happens when a country plans its economy in five-year plans for decades, and can I score those plans, honestly, with SQL alone? I put 66 years of World Bank indicators, 31 provinces, and the 14th Five-Year Plan into one small database, 8 tables and 180 rows, and I worked through it one query at a time. GDP per person rose from 89.72 dollars in 1960 to 13,293.12 dollars in 2024. Extreme poverty fell from 97.0 percent in 1981 to 0.0 percent in 2019. The 14th plan scored 17 met, 2 missed, 1 not yet reported. No toy data. No server. Just SQLite, six query files, and questions a recruiter would actually ask.</p>
+
+<p>A five-year plan is a set of targets for the next five years. Binding targets must be hit. Indicative targets are goals, not hard rules. GDP per person is GDP divided by population, in current US dollars. Extreme poverty here means living on less than 2.15 dollars a day. What I found is a story of enormous change, and of targets that were mostly, but not entirely, met.</p>
+
+<p><strong>How to run this project.</strong> In Colab, open a new notebook, upload or clone this project folder, install the requirements, and run the loader to rebuild the database. On your laptop, install the requirements, then build the database, then run the query files in order:</p>
+<pre>pip install -r requirements.txt
+python3 scripts/load_database.py
+sqlite3 china.db &lt; sql/01_foundations.sql</pre>
+<p>Repeat the last command for files 02 through 06. The database file is gitignored on purpose: you rebuild it any time with the load script, which loads the 8 processed CSVs in data/processed/. The source is the verified China Python project, built from World Bank indicators, NBS, and the 2020 census. See PROVENANCE.md for the full source list.</p>
+
+<div class="note">
+<p><strong>Read this first: the honest limits.</strong> The Great Leap Forward famine toll is shown only as an attributed scholarly range of 15 million to 46 million, never as a settled single number. China holds no competitive presidential elections, so there is no elections chapter here, and none is faked. 14th plan outcomes are official NBS and NDRC figures, with the source stated per target, and the life expectancy row disagrees across sources: UBP says 79.0 years in 2024, the World Bank says 78.02 years in 2024, and both are kept. Religion figures are estimates from 3 sources with different bases, and they are not averaged. Provincial GDP per person is approximate, using mid-2022 population. 15th plan figures are proposals and summaries, with disagreements flagged.</p>
+</div>
+
+<p>Local build only. Nothing here has been published to GitHub.</p>
+
+<h2>Chapter 1: Foundations. What is actually in these tables?</h2>
+<p><strong>The question I started with:</strong> What is in these tables, and how do I look at just the rows I care about?</p>
+<p><strong>What the SQL does:</strong> <code>SELECT</code> picks columns. <code>WHERE</code> filters rows. <code>ORDER BY</code> sorts them. <code>LIMIT</code> keeps only the first few. <code>DISTINCT</code> removes duplicates. <code>LIKE</code> searches inside text.</p>
+<p><strong>What I found:</strong> The World Bank table holds 66 years, 1960 to 2025. The provinces table holds 31 divisions in 6 regions. The 14th plan table holds 20 targets. Guangdong leads total provincial GDP in 2024. The 2 missed targets are carbon intensity and childcare slots. Births in 2025 were 7.92 million, down from 17.86 million in 2016. Han is 91.11 percent of the 2020 census population.</p>
+<p>Follow along: <a href="../sql/01_foundations.sql">01_foundations.sql</a></p>
+
+<h2>Chapter 2: Aggregations. How much did China change?</h2>
+<p><strong>The question I started with:</strong> How much did China change, who is biggest, and which groups dominate?</p>
+<p><strong>What the SQL does:</strong> <code>COUNT</code> counts rows. <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> summarize numbers. <code>GROUP BY</code> splits rows into groups, one result row per group. <code>HAVING</code> filters groups, the way <code>WHERE</code> filters single rows.</p>
+<p><strong>What I found:</strong> Average real GDP growth by decade was 3.37 percent in the 1960s, 10.37 percent in the 2000s, and 4.90 percent in the 2020s so far. The worst growth year was 1961, minus 27.27 percent. The best was 1970, plus 19.30 percent. Total 2024 GDP across the 31 provinces is 133,760.58 billion CNY. East leads the regions. Births totaled 123.63 million from 2016 to 2025. Poverty data exists for 23 years, 1981 to 2022.</p>
+<p><img src="charts/01_gdp_per_capita.png" alt="GDP per person, 1960 to 2025"></p>
+<p><img src="charts/02_growth_by_decade.png" alt="Average GDP growth by decade"></p>
+<p><img src="charts/07_births.png" alt="Births per year, 2016 to 2025"></p>
+<p>Follow along: <a href="../sql/02_aggregations.sql">02_aggregations.sql</a></p>
+
+<h2>Chapter 3: Joins. What do the tables say together?</h2>
+<p><strong>The question I started with:</strong> How do I combine tables that share a key, and how do I prove two tables agree?</p>
+<p><strong>What the SQL does:</strong> A <code>JOIN</code> matches rows from two tables on a shared value. <code>INNER JOIN</code> keeps only rows that match on both sides. <code>LEFT JOIN</code> keeps every row from the left table and fills NULL where the right table has no match, so "no match" stays visible. A self-join joins a table to itself with two aliases, to compare rows inside the same table.</p>
+<p><strong>What I found:</strong> Joining World Bank years to births gives 10 rows, 2016 to 2025. Joining provinces to their region totals gives 31 rows, and East leads. The religion self-join shows the same group measured differently: Buddhism is 3.7 percent in Pew 2023 and 18.2 percent in CIA 2021, among people claiming a belief. The plan history left join shows only the 14th plan has a scorecard: 17 met, 2 missed, 1 not yet reported. The provincial shares sum to 99.22 percent, a rounding gap in the source, not a missing province.</p>
+<p>Follow along: <a href="../sql/03_joins.sql">03_joins.sql</a></p>
+
+<h2>Chapter 4: Window functions. Ranking and change over time.</h2>
+<p><strong>The question I started with:</strong> How do I rank things, track a running total, and compare each year with the year before, without collapsing rows?</p>
+<p><strong>What the SQL does:</strong> A window function computes across rows related to the current row, but keeps every row in the result. <code>GROUP BY</code> collapses groups. Window functions do not. <code>RANK</code> gives tied rows the same number. <code>ROW_NUMBER</code> never ties. <code>LAG</code> pulls the previous row's value, so you can compute change. A running total sums every row up to the current row.</p>
+<p><strong>What I found:</strong> Guangdong is rank 1 by total provincial GDP. Beijing is rank 1 by GDP per person, 227,428 CNY, and Gansu is last, 52,249 CNY, a gap of 175,179 CNY. The running total of births reaches 123.63 million by 2025. The computed growth from current dollar GDP is close to, but not identical to, the reported real growth rate, because prices and the exchange rate also move. For 1961 the computed growth is minus 16.18 percent, while the reported real growth is minus 27.27 percent.</p>
+<p><img src="charts/06_poverty.png" alt="Extreme poverty, 1981 to 2022"></p>
+<p><img src="charts/08_life_expectancy.png" alt="Life expectancy, 1960 to 2024"></p>
+<p>Follow along: <a href="../sql/04_window_functions.sql">04_window_functions.sql</a></p>
+
+<h2>Chapter 5: CTEs and CASE. Scoring the plan, bucket by bucket.</h2>
+<p><strong>The question I started with:</strong> How do I break a hard question into steps, and sort rows into labeled buckets?</p>
+<p><strong>What the SQL does:</strong> <code>WITH</code> names a step, so a long query reads top to bottom. <code>CASE WHEN</code> sorts each row into a bucket by a rule you state. The buckets are yours: change the thresholds and the counts change, so always state the thresholds.</p>
+<p><strong>What I found:</strong> The 14th plan score is 85.0 percent met, 10.0 percent missed, 5.0 percent not yet reported. Provincial GDP per person bands are High, 6 provinces, Middle, 15 provinces, and Low, 10 provinces. Decade average GDP per person rose from 88.88 dollars in the 1960s to 12,765.29 dollars in the 2020s so far. Poverty bands are Over 50 percent, 7 years with data, 10 to 50 percent, 6 years, Under 10 percent, 6 years, and Zero, 4 years. Growth multiples from 2000 to 2024 are 20 times or more for 2 provinces, Tibet and Guizhou, and under 10 times for 3 provinces.</p>
+<p><img src="charts/05_plan_scorecard.png" alt="14th plan scorecard"></p>
+<p><img src="charts/04_gdp_by_region.png" alt="Total 2024 GDP by region"></p>
+<p>Follow along: <a href="../sql/05_ctes_and_case.sql">05_ctes_and_case.sql</a></p>
+
+<h2>Chapter 6: Capstone. Five interview questions.</h2>
+<p><strong>The question I started with:</strong> Can I answer a recruiter question in one query, and say what the answer does and does not prove?</p>
+<p><strong>What the SQL does:</strong> Each capstone query combines the earlier steps: filtering, grouping, window functions, and CTEs, in a single query with a plain language answer in the comments.</p>
+<p><strong>What I found:</strong> One, the 2 missed 14th plan targets are carbon intensity, gap 6 points, and childcare slots, gap 0.4 slots. Two, Guangdong leads total GDP, Beijing leads GDP per person, and Gansu lags on GDP per person. Three, GDP per person rose 84.86 times from 1978 to 2024. Four, poverty fell from 97.0 percent in 1981 to 0.0 percent in 2019, while GDP per person, urban share, and life expectancy all rose together, so no single cause can be claimed from this file. Five, the 15th plan sets a harder bar on carbon, non-fossil energy, forest, patents, and education than the 14th plan achieved.</p>
+<p><img src="charts/03_top_provinces.png" alt="Top 10 provinces by 2024 GDP"></p>
+<p>Follow along: <a href="../sql/06_capstone.sql">06_capstone.sql</a></p>
+
+<h2>What I would say in an interview</h2>
+<p>If a recruiter asks what I did here, I say this: I took 8 small, verified tables on China, 180 rows in total, loaded them into SQLite, and answered questions with SQL alone, from basic filters up to window functions, CTEs, and joins. I scored the 14th Five-Year Plan target by target, 17 met, 2 missed, 1 not yet reported, and I stated the limits plainly: the famine toll is only an attributed range of 15 million to 46 million, religion figures are estimates from different sources, provincial GDP per person is approximate, and the 15th plan figures are proposals, not final numbers. The queries are in the <code>sql/</code> folder, the outputs are in <code>results/</code>, and the charts are in <code>charts/</code>. Every number I report can be rerun and checked.</p>
+
+</body>
+</html>
